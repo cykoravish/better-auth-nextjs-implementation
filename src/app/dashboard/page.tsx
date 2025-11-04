@@ -1,11 +1,17 @@
-import React from 'react'
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import React from "react";
 
-const Dashboard = () => {
-  return (
-    <div>
-      Dashboard page
-    </div>
-  )
-}
+const Dashboard = async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  console.log("session", session);
+  if (!session) {
+    redirect("/signin");
+  }
+  return <div>welcome {session.user.name}</div>;
+};
 
-export default Dashboard
+export default Dashboard;
