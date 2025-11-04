@@ -1,5 +1,7 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
 import { useState } from "react";
 
 export default function Signup() {
@@ -13,10 +15,34 @@ export default function Signup() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log("Signup Data:", formData);
-    // TODO: Add your signup logic (API call)
+
+    const { data, error } = await authClient.signUp.email(
+      {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        callbackURL: "/dashboard",
+      },
+      {
+        onRequest: (ctx) => {
+          //show loading
+          console.log("making the request")
+        },
+        onSuccess: (ctx) => {
+          //redirect to the dashboard or sign in page
+          redirect("/dashboard")
+        },
+        onError: (ctx) => {
+          // display the error message
+          console.log("error: ", ctx)
+        },
+      }
+    );
+
+    console.log("data: ", data)
   };
 
   return (
