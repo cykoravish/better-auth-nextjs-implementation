@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,6 +16,16 @@ export default function Navbar() {
     { href: "/signup", label: "Signup" },
     { href: "/dashboard", label: "Dashboard" },
   ];
+
+  const handleLogout = async() => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          redirect("/signin");
+        },
+      },
+    });
+  };
 
   return (
     <nav className="w-full bg-gray-900 text-white border-b border-gray-800">
@@ -28,7 +39,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex gap-6">
+        <div className="hidden md:flex items-center gap-6">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -43,6 +54,15 @@ export default function Navbar() {
               )}
             </Link>
           ))}
+
+          {/* Logout Button */}
+          <button
+            onClick={handleLogout}
+            className="ml-4 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+          >
+            <LogOut size={16} />
+            Logout
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
@@ -69,6 +89,18 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {/* Mobile Logout Button */}
+          <button
+            onClick={() => {
+              handleLogout();
+              setMenuOpen(false);
+            }}
+            className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+          >
+            <LogOut size={16} />
+            Logout
+          </button>
         </div>
       )}
     </nav>
